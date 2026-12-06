@@ -8,7 +8,7 @@ import {
     deleteTodo
 } from '../controllers/todos.js'
 
-const router = Router
+const router = Router()
 
 router.get('/', getTodos)
 router.get('/:id', getTodoById)

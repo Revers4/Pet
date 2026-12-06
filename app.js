@@ -2,7 +2,7 @@ import express from 'express'
 import todoRoutes from './routes/todos.js'
 import { corsMiddleware } from './middlewares/cors.js'
 
-const app = express
+const app = express()
 
 app.use(express.json())
 
