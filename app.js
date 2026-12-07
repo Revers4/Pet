@@ -4,9 +4,9 @@ import { corsMiddleware } from './middlewares/cors.js'
 
 const app = express()
 
-app.use(express.json())
-
 app.use(corsMiddleware)
+
+app.use(express.json())
 
 app.use('/todos', todoRoutes)
 

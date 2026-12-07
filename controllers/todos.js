@@ -69,7 +69,7 @@ export function updateTodo(req, res) {
 export function deleteTodo(req, res) {
     const id = Number(req.params.id)
 
-    if (Number.isInteger(id) || id <= 0) {
+    if (!Number.isInteger(id) || id <= 0) {
         return res.status(400).json({ error: 'Некорректный id' })
 
     }
