@@ -1,15 +1,17 @@
-export let todos = [
-    { id: 1, title: 'Задача 1', done: true },
-    { id: 2, title: 'Задача 2', done: false, }
-]
+import { todos } from "../models/model.js"
 
 export function getTodos(req, res) {
     let { done } = req.query
+    let visibleTodos = todos
 
-    if (done === undefined) return res.json(todos)
+    if (req.user.role !== 'Admin') {
+        visibleTodos = todos.filter(todo => todo.userId === req.user.id)
+    }
+
+    if (done === undefined) return res.json(visibleTodos)
 
     done = done === "true"
-    res.json(todos.filter(todo => todo.done === done))
+    res.json(visibleTodos.filter(todo => todo.done === done))
 }
 
 export function getTodoById(req, res) {
@@ -18,8 +20,15 @@ export function getTodoById(req, res) {
 
     if (!todo) {
         return res.status(404).json({
-            error: "Такой задачи не существует(" })
-        }
+            error: "Такой задачи не существует("
+        })
+    }
+
+    if (req.user.role !== 'Admin' && todo.userId !== req.user.id) {
+        return res.status(403).json({
+            error: 'Нет доступа к этой задаче'
+        })
+    }
 
     res.json(todo)
 }
@@ -36,6 +45,9 @@ export function createTodo(req, res) {
 
     const newTodo = {
         id: Date.now(),
+        userId: req.user.role === 'Admin'
+            ? Number(req.body.userId)
+            : req.user.id,
         title: title.trim(),
         done: false
     }
@@ -61,6 +73,12 @@ export function updateTodo(req, res) {
         return res.status(404).json({ error: "Задача не найдена(" })
     }
 
+    if (req.user.role !== 'Admin' && todo.userId !== req.user.id) {
+        return res.status(403).json({
+            error: 'Нет доступа к этой задаче'
+        })
+    }
+
     todo.done = done
 
     res.json(todo)
@@ -74,15 +92,21 @@ export function deleteTodo(req, res) {
 
     }
 
-    const todo = todos.find(todo => todo.id === id)
+    const index = todos.findIndex(todo => todo.id === id)
 
-    if(!todo){
+    if (index === -1) {
         return res.status(404).json({
             error: "Задача не найдена("
         })
     }
 
-    todos = todos.filter(todo => todo.id !== id)
+    const todo = todos.find(todo => todo.id === id)
+
+    if (req.user.role !== 'Admin' && todo.userId !== req.user.id) {
+        return res.status(403).json({ error: 'Нет доступа к этой задаче' })
+    }
+
+    todos.splice(index, 1)
 
     res.status(204).json(todos)
 }
